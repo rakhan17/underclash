@@ -5,7 +5,7 @@ import { UNITS, type Team, type UnitKind } from './game/units';
 import { setMuted } from './game/sounds';
 
 export default function App() {
- const canvasRef=useRef<HTMLCanvasElement>(null), engineRef=useRef<BattleEngine>(new BattleEngine());
+ const canvasRef=useRef<HTMLCanvasElement>(null), engineRef=useRef<BattleEngine>(new BattleEngine());\n const panRef=useRef<{x:number;y:number;cameraX:number;cameraY:number}|null>(null);
  const [team,setTeam]=useState<Team>('red'),[kind,setKind]=useState<UnitKind>('peasant'),[tool,setTool]=useState<'place'|'erase'>('place');
  const [phase,setPhase]=useState('setup'),[red,setRed]=useState(0),[blue,setBlue]=useState(0),[redCost,setRedCost]=useState(0),[blueCost,setBlueCost]=useState(0);
  const [slow,setSlow]=useState(false),[muted,setMutedState]=useState(false),[zoom,setZoom]=useState(1),[winner,setWinner]=useState<Team|null>(null);
@@ -17,7 +17,7 @@ export default function App() {
   const key=(ev:KeyboardEvent)=>{if(ev.code==='Space'){ev.preventDefault();e.pause();refresh();}};window.addEventListener('keydown',key);
   return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);window.removeEventListener('keydown',key);};
  },[refresh]);
- const point=(ev:MouseEvent<HTMLCanvasElement>)=>{const c=canvasRef.current!;const r=c.getBoundingClientRect();const e=engineRef.current;const x=(ev.clientX-r.left-r.width/2-e.cameraX)/e.zoom+r.width/2,y=(ev.clientY-r.top-r.height/2-e.cameraY)/e.zoom+r.height/2;if(tool==='erase'||ev.button===2)e.removeAt(x,y);else e.place(team,kind,x,y);refresh();};
+ const point=(ev:MouseEvent<HTMLCanvasElement>)=>{const c=canvasRef.current!;const r=c.getBoundingClientRect();const e=engineRef.current;const x=(ev.clientX-r.left-r.width/2-e.cameraX)/e.zoom+r.width/2,y=(ev.clientY-r.top-r.height/2-e.cameraY)/e.zoom+r.height/2;if(tool==='erase'||ev.button===2)e.removeAt(x,y);else if(ev.button===0)e.place(team,kind,x,y);refresh();};\n const canvasDown=(ev:MouseEvent<HTMLCanvasElement>)=>{if(ev.button===1){ev.preventDefault();const e=engineRef.current;panRef.current={x:ev.clientX,y:ev.clientY,cameraX:e.cameraX,cameraY:e.cameraY};return;}point(ev);};\n const canvasMove=(ev:MouseEvent<HTMLCanvasElement>)=>{if(!panRef.current)return;const p=panRef.current,e=engineRef.current;e.cameraX=p.cameraX+ev.clientX-p.x;e.cameraY=p.cameraY+ev.clientY-p.y;};\n const canvasUp=()=>{panRef.current=null;};
  const fight=()=>{engineRef.current.start();refresh();};
  const reset=(clear=false)=>{engineRef.current.reset(clear);setHint(clear?'Arena cleared. Build a new army.':'Forces restored to their starting positions.');refresh();};
  const toggleSlow=()=>{const next=!slow;setSlow(next);engineRef.current.speed=next ? 0.3 : 1;};
@@ -29,7 +29,7 @@ export default function App() {
   <section className="battle-layout">
    <div className="arena-panel">
     <div className="arena-head"><div><div className="eyebrow">THE BATTLEFIELD</div><h1>Prepare for <em>impact.</em></h1></div><div className="arena-status"><span className={phase==='fight'?'status-live':'status-dot'}/>{phase==='fight'?'BATTLE IN PROGRESS':phase==='paused'?'SIMULATION PAUSED':phase==='finished'?'BATTLE COMPLETE':'DEPLOYMENT PHASE'}</div></div>
-    <div className="canvas-wrap"><canvas ref={canvasRef} onMouseDown={point} onContextMenu={e=>e.preventDefault()} onWheel={onWheel}/><div className="arena-corner top-left">SECTOR 01 <span>•</span> OPEN FIELD</div><div className="arena-corner bottom-right"><MousePointer2 size={12}/> SCROLL TO ZOOM · RIGHT CLICK TO REMOVE</div>
+    <div className="canvas-wrap"><canvas ref={canvasRef} onMouseDown={canvasDown} onMouseMove={canvasMove} onMouseUp={canvasUp} onMouseLeave={canvasUp} onAuxClick={e=>e.preventDefault()} onContextMenu={e=>e.preventDefault()} onWheel={onWheel}/><div className="arena-corner top-left">SECTOR 01 <span>•</span> OPEN FIELD</div><div className="arena-corner bottom-right"><MousePointer2 size={12}/> SCROLL TO ZOOM · RIGHT CLICK TO REMOVE</div>
      {phase==='setup'&&<div className="center-label">DEPLOY YOUR FORCES</div>}
      {phase==='finished'&&winner&&<div className="victory-screen"><div className="trophy"><Trophy size={34}/></div><div className="eyebrow">BATTLE CONCLUDED</div><h2 className={winner}>{winner.toUpperCase()} WINS!</h2><p>The opposing army has been eliminated.</p><button className="primary-btn" onClick={()=>reset(false)}><RotateCcw size={16}/> REMATCH</button></div>}
     </div>
