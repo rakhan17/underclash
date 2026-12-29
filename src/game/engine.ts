@@ -20,7 +20,7 @@ export class BattleEngine {
  removeAt(x:number,y:number) { if(this.phase!=='setup') return; let best=-1,dist=26; this.units.forEach((u,i)=>{const d=Math.hypot(u.x-x,u.y-y);if(d<dist){best=i;dist=d;}}); if(best>=0)this.units.splice(best,1); }
  start(){if(this.units.length<2)return;this.phase='fight';this.winner=null;this.elapsed=0;}
  pause(){if(this.phase==='fight')this.phase='paused';else if(this.phase==='paused')this.phase='fight';}
- reset(clear=false){this.phase='setup';this.winner=null;this.projectiles=[];this.sparks=[];this.elapsed=0;if(clear)this.units=[];else this.units=this.units.map(u=>({...u,x:u.spawnX,y:u.spawnY,vx:0,vy:0,hp:u.maxHp,alive:true,cooldown:0,attack:0,hit:0}));}
+ reset(clear=false){this.phase='setup';this.winner=null;this.projectiles=[];this.sparks=[];this.elapsed=0;this.hitstop=0;if(clear)this.units=[];else this.units=this.units.map(u=>({...u,x:u.spawnX,y:u.spawnY,vx:0,vy:0,hp:u.maxHp,alive:true,cooldown:0,attack:0,hit:0}));}
  counts(team:Team){return this.units.filter(u=>u.team===team&&u.alive).length;}
  cost(team:Team){return this.units.filter(u=>u.team===team).reduce((n,u)=>n+getSpec(u.kind).cost,0);}
  update(dt:number) {
