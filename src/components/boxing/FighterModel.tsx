@@ -225,12 +225,12 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
         <mesh castShadow position={[0, -0.26, 0]} scale={[1, 1.12, 0.9]}>
           <capsuleGeometry args={[0.13, 0.34, 8, 22]} /><primitive object={skin} attach="material" />
         </mesh>
-        <group ref={rShin} position={[0, -0.51, 0]}>
-          <mesh castShadow position={[0, -0.23, 0]} scale={[0.82, 1.15, 0.84]}>
-            <capsuleGeometry args={[0.105, 0.34, 8, 20]} /><primitive object={skin} attach="material" />
+        <group ref={rShin} position={[0, -0.45, 0]}>
+          <mesh castShadow position={[0, -0.18, 0]} scale={[0.82, 1.15, 0.84]}>
+            <capsuleGeometry args={[0.105, 0.22, 8, 20]} /><primitive object={skin} attach="material" />
           </mesh>
-          <mesh position={[0, -0.24, 0.075]} scale={[0.095, 0.16, 0.045]}><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color={accent} roughness={0.55} /></mesh>
-          <group position={[0, -0.47, 0]}><Boot color={color} /></group>
+          <mesh position={[0, -0.18, 0.075]} scale={[0.095, 0.16, 0.045]}><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color={accent} roughness={0.55} /></mesh>
+          <group position={[0, -0.25, 0]}><Boot color={color} /></group>
         </group>
       </group>
     </group>
