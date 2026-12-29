@@ -13,6 +13,7 @@ export type RemoteSnapshot = {
 type GameState = {
   screen: 'menu' | 'game';
   mode: GameMode;
+  networkRole: 'host' | 'guest';
   paused: boolean;
   playerHp: number;
   opponentHp: number;
@@ -33,7 +34,7 @@ type GameState = {
   remote: RemoteSnapshot | null;
   networkMessage: string;
   setScreen: (screen: 'menu' | 'game') => void;
-  startFight: (mode: GameMode) => void;
+  startFight: (mode: GameMode, role?: 'host' | 'guest') => void;
   setPaused: (paused: boolean) => void;
   setControl: (control: keyof Controls, down: boolean) => void;
   clearControls: () => void;
@@ -51,15 +52,15 @@ type GameState = {
 };
 
 export const useGameStore = create<GameState>((set, get) => ({
-  screen: 'menu', mode: 'bot', paused: false,
+  screen: 'menu', mode: 'bot', networkRole: 'host', paused: false,
   playerHp: 100, opponentHp: 100, playerStamina: 100, opponentStamina: 100,
   timeLeft: 90, combo: 0, callout: 'READY?', calloutAt: 0,
   controls: { forward: false, backward: false, left: false, right: false },
   attackKind: null, attackSeq: 0, remoteHitSeq: 0, remoteHitKind: null,
   networkStatus: 'offline', peerId: '', joinId: '', remote: null, networkMessage: '',
   setScreen: (screen) => set({ screen }),
-  startFight: (mode) => set({
-    screen: 'game', mode, paused: false,
+  startFight: (mode, role) => set((state) => ({
+    screen: 'game', mode, networkRole: role ?? state.networkRole, paused: false,
     playerHp: 100, opponentHp: 100, playerStamina: 100, opponentStamina: 100,
     timeLeft: 90, combo: 0, callout: 'FIGHT!', calloutAt: Date.now(),
     controls: { forward: false, backward: false, left: false, right: false },
