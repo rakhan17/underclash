@@ -2,7 +2,7 @@ import { getSpec, type Team, type UnitKind } from './units';
 import { playSound } from './sounds';
 export interface Fighter {
  id:number; team:Team; kind:UnitKind; x:number; y:number; spawnX:number; spawnY:number; vx:number; vy:number; hp:number; maxHp:number;
- angle:number; cooldown:number; attack:number; alive:boolean; wobble:number; hit:number;
+ radius:number; angle:number; cooldown:number; attack:number; alive:boolean; wobble:number; hit:number;
 }
 interface Projectile { x:number;y:number;vx:number;vy:number;team:Team;damage:number;life:number; }
 interface Spark { x:number;y:number;vx:number;vy:number;life:number;color:string; }
@@ -14,7 +14,7 @@ export class BattleEngine {
   if(this.phase!=='setup') return;
   const spec=getSpec(kind); const side=team==='red'?x<this.width/2-8:x>this.width/2+8;
   if(!side || this.units.filter(u=>u.team===team).length>=48) return;
-  this.units.push({id:this.nextId++,team,kind,x,y,spawnX:x,spawnY:y,vx:0,vy:0,hp:spec.hp,maxHp:spec.hp,angle:team==='red'?0:Math.PI,cooldown:Math.random()*.3,attack:0,alive:true,wobble:Math.random()*8,hit:0});
+  this.units.push({id:this.nextId++,team,kind,x,y,spawnX:x,spawnY:y,vx:0,vy:0,hp:spec.hp,maxHp:spec.hp,radius:spec.radius,angle:team==='red'?0:Math.PI,cooldown:Math.random()*.3,attack:0,alive:true,wobble:Math.random()*8,hit:0});
   playSound('click');
  }
  removeAt(x:number,y:number) { if(this.phase!=='setup') return; let best=-1,dist=26; this.units.forEach((u,i)=>{const d=Math.hypot(u.x-x,u.y-y);if(d<dist){best=i;dist=d;}}); if(best>=0)this.units.splice(best,1); }
@@ -35,7 +35,6 @@ export class BattleEngine {
     else {u.vx*=Math.pow(.08,dt);u.vy*=Math.pow(.08,dt);if(u.cooldown<=0){const v=270;this.projectiles.push({x:u.x+dx/dist*12,y:u.y+dy/dist*12,vx:dx/dist*v,vy:dy/dist*v-35,team:u.team,damage:spec.damage,life:2.2});u.cooldown=spec.cooldown;playSound('arrow');}}
    } else if(dist>spec.range+u.radius+target.radius-4){u.vx+=(dx/dist)*spec.speed*dt*2.6;u.vy+=(dy/dist)*spec.speed*dt*2.6;}
    else if(u.cooldown<=0){u.cooldown=spec.cooldown;u.attack=.28;const aoe=spec.id==='giant';for(const e of this.units){if(!e.alive||e.team===u.team)continue;const ex=e.x-u.x,ey=e.y-u.y,ed=Math.hypot(ex,ey);if(ed<=spec.range+(aoe?34:8)){const amount=spec.damage*(aoe?Math.max(.48,1-ed/110):1);e.hp-=amount;e.hit=1;this.hitstop=.025;const force=(spec.id==='giant'?260:spec.id==='knight'?155:105)*(aoe?1.35:1);e.vx+=(ex/Math.max(1,ed))*force;e.vy+=(ey/Math.max(1,ed))*force-35;this.burst(e.x,e.y,e.team==='red'?'#ff796e':'#7db8ff',aoe?10:5);playSound('hit');if(e.hp<=0){e.alive=false;this.burst(e.x,e.y,'#e8d5aa',12);}}}}
-   }
    u.vx*=Math.pow(.12,dt);u.vy*=Math.pow(.12,dt);u.x+=u.vx*dt;u.y+=u.vy*dt;
    u.x=Math.max(35,Math.min(this.width-35,u.x));u.y=Math.max(75,Math.min(this.height-45,u.y));
   }
