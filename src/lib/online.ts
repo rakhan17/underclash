@@ -1,7 +1,7 @@
 'use client';
 
 import { Peer } from 'peerjs';
-import type { DataConnection, PeerError } from 'peerjs';
+import type { DataConnection } from 'peerjs';
 import type { AttackKind, RemoteSnapshot } from '@/store/game';
 
 export type NetPacket =
@@ -42,7 +42,7 @@ function makePeer(onStatus: StatusHandler, onPacket: PacketHandler): Peer {
   });
   peer = instance;
   instance.on('connection', (conn) => wireConnection(conn, onStatus, onPacket));
-  instance.on('error', (error: PeerError) => onStatus('error', error.message));
+  instance.on('error', (error) => onStatus('error', error.message));
   return instance;
 }
 
