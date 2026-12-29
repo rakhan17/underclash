@@ -39,6 +39,7 @@ function ControlKey({ children }: { children: ReactNode }) {
 export function GameShell() {
   const screen = useGameStore((state) => state.screen);
   const mode = useGameStore((state) => state.mode);
+  const networkRole = useGameStore((state) => state.networkRole);
   const paused = useGameStore((state) => state.paused);
   const playerHp = useGameStore((state) => state.playerHp);
   const opponentHp = useGameStore((state) => state.opponentHp);
@@ -63,7 +64,9 @@ export function GameShell() {
 
   const finishOrPause = playerHp <= 0 || opponentHp <= 0 || timeLeft <= 0;
   const calloutVisible = Date.now() - calloutAt < 1500;
-  const opponentName = mode === 'online' ? 'RIVAL' : 'NIGHTFALL';
+  const localSide = mode === 'online' && networkRole === 'guest' ? 'right' : 'left';
+  const remoteSide = localSide === 'left' ? 'right' : 'left';
+  const opponentName = mode === 'online' ? (networkRole === 'guest' ? 'RIVAL / RED CORNER' : 'RIVAL / BLUE CORNER') : 'NIGHTFALL / BLUE';
 
   const handlePacket = useCallback((packet: NetPacket) => {
     const state = useGameStore.getState();
@@ -84,10 +87,10 @@ export function GameShell() {
     }
   }, []);
 
-  const handleNetworkStatus = useCallback((status: 'waiting' | 'connected' | 'error', message: string, id?: string) => {
+  const handleNetworkStatus = useCallback((status: 'waiting' | 'connected' | 'error', message: string, id?: string, role: 'host' | 'guest' = 'host') => {
     useGameStore.getState().setNetwork(status, message, id);
     if (status === 'connected') {
-      useGameStore.getState().startFight('online');
+      useGameStore.getState().startFight('online', role);
       useGameStore.getState().setNetwork('connected', 'WebRTC peer-to-peer connected.', id);
       sendOnline({ type: 'ready', nickname: 'UNDERCLASH FIGHTER' });
     }
@@ -96,13 +99,13 @@ export function GameShell() {
   const createRoom = () => {
     setJoinError('');
     useGameStore.getState().setNetwork('creating', 'Creating your private room…', '');
-    createOnlineRoom(handleNetworkStatus, handlePacket);
+    createOnlineRoom((status, message, id) => handleNetworkStatus(status, message, id, 'host'), handlePacket);
   };
   const joinRoom = () => {
     if (joinId.trim().length < 5) { setJoinError('Enter a valid room code from your opponent.'); return; }
     setJoinError('');
     useGameStore.getState().setNetwork('connecting', 'Connecting to challenger…', '');
-    joinOnlineRoom(joinId.trim(), handleNetworkStatus, handlePacket);
+    joinOnlineRoom(joinId.trim(), (status, message, id) => handleNetworkStatus(status, message, id, 'guest'), handlePacket);
   };
   const exitMatch = () => {
     closeOnline();
@@ -163,7 +166,7 @@ export function GameShell() {
   const startBot = () => {
     closeOnline();
     useGameStore.getState().setNetwork('offline', '');
-    useGameStore.getState().startFight('bot');
+    useGameStore.getState().startFight('bot', 'host');
   };
 
   return <main className="boxing-app" onContextMenu={(event) => event.preventDefault()} onMouseDown={handlePointerDown}>
@@ -211,9 +214,9 @@ export function GameShell() {
         <header className="fight-topbar">
           <div className="brand compact"><span className="brand-emblem"><i /><i /><i /></span><span>UNDERCLASH<small>RING 01 · MAIN EVENT</small></span></div>
           <div className="fight-score">
-            <HealthPanel side="left" name="YOU / RED CORNER" hp={playerHp} stamina={playerStamina} />
+            <HealthPanel side={localSide} name={localSide === "left" ? "YOU / RED CORNER" : "YOU / BLUE CORNER"} hp={playerHp} stamina={playerStamina} />
             <div className="round-clock"><span>ROUND 01</span><strong>{timeLabel(timeLeft)}</strong><small>{mode === 'online' ? <><span className="online-dot" /> LIVE P2P</> : 'EXHIBITION'}</small></div>
-            <HealthPanel side="right" name={mode === 'online' ? 'RIVAL / BLUE CORNER' : 'NIGHTFALL / BLUE'} hp={opponentHp} stamina={opponentStamina} />
+            <HealthPanel side={remoteSide} name={opponentName} hp={opponentHp} stamina={opponentStamina} />
           </div>
           <div className="topbar-actions"><span className="connection-pill"><i /> {mode === 'online' ? 'CONNECTED' : 'VS CPU'}</span><button className="pause-button" onClick={() => setPaused(true)}><Pause size={15} /> <span>PAUSE</span></button></div>
         </header>
