@@ -165,7 +165,7 @@ function RingEnvironment() {
     <mesh position={[0, 0.125, 0]} receiveShadow>
       <boxGeometry args={[9.1, 0.04, 9.1]} /><meshStandardMaterial color="#202832" roughness={0.92} />
     </mesh>
-    <mesh position={[0, 0.149, 0]} receiveShadow>
+    <mesh position={[0, 0.149, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[8.88, 8.88]} /><meshStandardMaterial color="#252e38" roughness={0.94} />
     </mesh>
     <mesh position={[0, 0.153, 0]} rotation={[-Math.PI / 2, 0, 0]}>
