@@ -72,7 +72,7 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
     const t = runtime.action ? Math.max(0, now - runtime.actionStart) : 0;
     const active = runtime.action ? 1 - smooth((t - (runtime.action === 'jab' ? 0.34 : runtime.action === 'cross' ? 0.44 : 0.72)) / 0.16) : 0;
     const bob = Math.sin(now * (runtime.moveStrength > 0.1 ? 12 : 3.2) + (runtime.id === 'opponent' ? 1 : 0)) * (runtime.moveStrength > 0.1 ? 0.035 : 0.014);
-    root.current.position.set(runtime.x, bob, runtime.z);
+    root.current.position.set(runtime.x, 0.15 + bob, runtime.z);
     root.current.rotation.y = runtime.yaw;
     const jab = runtime.action === 'jab' ? strike(t, 0.02, 0.14, 0.36) : 0;
     const cross = runtime.action === 'cross' ? strike(t, 0.05, 0.22, 0.48) : 0;
@@ -114,7 +114,7 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
     }
   });
 
-  return <group ref={root}>
+  return <group ref={root} scale={0.92}>
     <mesh ref={aura} position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
       <ringGeometry args={[0.48, 0.54, 48]} />
       <meshBasicMaterial color={accent} transparent opacity={0.12} depthWrite={false} />
@@ -211,12 +211,12 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
         <mesh castShadow position={[0, -0.26, 0]} scale={[1, 1.12, 0.9]}>
           <capsuleGeometry args={[0.13, 0.34, 8, 22]} /><primitive object={skin} attach="material" />
         </mesh>
-        <group ref={lShin} position={[0, -0.51, 0]}>
-          <mesh castShadow position={[0, -0.23, 0]} scale={[0.82, 1.15, 0.84]}>
-            <capsuleGeometry args={[0.105, 0.34, 8, 20]} /><primitive object={skin} attach="material" />
+        <group ref={lShin} position={[0, -0.45, 0]}>
+          <mesh castShadow position={[0, -0.18, 0]} scale={[0.82, 1.15, 0.84]}>
+            <capsuleGeometry args={[0.105, 0.22, 8, 20]} /><primitive object={skin} attach="material" />
           </mesh>
-          <mesh position={[0, -0.24, 0.075]} scale={[0.095, 0.16, 0.045]}><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color={accent} roughness={0.55} /></mesh>
-          <group position={[0, -0.47, 0]}><Boot color={color} /></group>
+          <mesh position={[0, -0.18, 0.075]} scale={[0.095, 0.16, 0.045]}><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color={accent} roughness={0.55} /></mesh>
+          <group position={[0, -0.25, 0]}><Boot color={color} /></group>
         </group>
       </group>
     </group>
