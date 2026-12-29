@@ -31,7 +31,7 @@ function wireConnection(conn: DataConnection, onStatus: StatusHandler, onPacket:
 }
 
 function makePeer(onStatus: StatusHandler, onPacket: PacketHandler): Peer {
-  const instance = new Peer(undefined, {
+  const instance = new Peer('', {
     debug: 1,
     config: {
       iceServers: [
