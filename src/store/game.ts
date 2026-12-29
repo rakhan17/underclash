@@ -65,7 +65,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     timeLeft: 90, combo: 0, callout: 'FIGHT!', calloutAt: Date.now(),
     controls: { forward: false, backward: false, left: false, right: false },
     attackKind: null, attackSeq: 0, remoteHitSeq: 0, remoteHitKind: null,
-  }),
+  })),
   setPaused: (paused) => set({ paused, controls: paused ? { forward: false, backward: false, left: false, right: false } : get().controls }),
   setControl: (control, down) => set((state) => ({ controls: { ...state.controls, [control]: down } })),
   clearControls: () => set({ controls: { forward: false, backward: false, left: false, right: false } }),
