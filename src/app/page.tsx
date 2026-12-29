@@ -1,5 +1,5 @@
-import { StudioShell } from '@/components/studio/StudioShell';
+import { GameShell } from '@/components/game/GameShell';
 
 export default function HomePage() {
-  return <StudioShell />;
+  return <GameShell />;
 }
