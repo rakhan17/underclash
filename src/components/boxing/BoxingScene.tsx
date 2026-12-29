@@ -55,7 +55,7 @@ function applyHit(attacker: FighterRuntime, target: FighterRuntime, kind: Attack
   target.vz += vector.z * (kind === 'cross' ? 3.1 : kind.includes('Kick') ? 3.8 : 2.1);
   attacker.vx -= vector.x * 0.5;
   attacker.vz -= vector.z * 0.5;
-  playImpact(kind.includes('Kick') ? 'kick' : kind);
+  playImpact(kind === 'highKick' || kind === 'lowKick' ? 'kick' : kind);
   const state = useGameStore.getState();
   if (target.id === 'player') {
     state.setHealth('player', target.hp);
