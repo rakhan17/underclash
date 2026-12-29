@@ -199,7 +199,11 @@ function CameraFollow({ player, opponent }: { player: FighterRuntime; opponent: 
     const midX = (player.x + opponent.x) * 0.5;
     const midZ = (player.z + opponent.z) * 0.5;
     target.current.set(midX * 0.58, 1.08, midZ - 0.1);
-    desired.current.set(player.x + 2.8, 2.75, player.z + 5.2);
+    const forwardX = Math.sin(player.yaw);
+    const forwardZ = -Math.cos(player.yaw);
+    const rightX = Math.cos(player.yaw);
+    const rightZ = Math.sin(player.yaw);
+    desired.current.set(player.x - forwardX * 5.0 + rightX * 2.2, 2.75, player.z - forwardZ * 5.0 + rightZ * 2.2);
     camera.position.lerp(desired.current, 1 - Math.exp(-delta * 2.6));
     camera.lookAt(target.current);
   });
@@ -207,6 +211,7 @@ function CameraFollow({ player, opponent }: { player: FighterRuntime; opponent: 
 }
 
 function BoxingWorld({ mode }: { mode: 'bot' | 'online' }) {
+  const role = useGameStore((state) => state.networkRole);
   const player = useRef<FighterRuntime>(makeFighter('player', PLAYER_START));
   const opponent = useRef<FighterRuntime>(makeFighter('opponent', OPPONENT_START));
   const lastAttackSeq = useRef(0);
@@ -218,13 +223,15 @@ function BoxingWorld({ mode }: { mode: 'bot' | 'online' }) {
   const started = useRef(false);
 
   useEffect(() => {
-    player.current = makeFighter('player', PLAYER_START);
-    opponent.current = makeFighter('opponent', OPPONENT_START);
+    const localStart = mode === 'online' && role === 'guest' ? OPPONENT_START : PLAYER_START;
+    const remoteStart = mode === 'online' && role === 'guest' ? PLAYER_START : OPPONENT_START;
+    player.current = makeFighter('player', localStart);
+    opponent.current = makeFighter('opponent', remoteStart);
     lastAttackSeq.current = 0;
     lastRemoteActionSeq.current = -1;
     lastRemoteHitSeq.current = 0;
     started.current = false;
-  }, [mode]);
+  }, [mode, role]);
 
   useFrame((frame, rawDelta) => {
     const state = useGameStore.getState();
@@ -364,9 +371,10 @@ function BoxingWorld({ mode }: { mode: 'bot' | 'online' }) {
     }
   });
 
+  const localIsBlue = mode === 'online' && role === 'guest';
   return <group>
-    <FighterModel runtime={player.current} color="#bd183d" accent="#ff5b70" name="RED CORNER" />
-    <FighterModel runtime={opponent.current} color="#185cb8" accent="#64b4ff" name="NIGHTFALL" />
+    <FighterModel runtime={player.current} color={localIsBlue ? '#185cb8' : '#bd183d'} accent={localIsBlue ? '#64b4ff' : '#ff5b70'} name={localIsBlue ? 'BLUE CORNER' : 'RED CORNER'} />
+    <FighterModel runtime={opponent.current} color={localIsBlue ? '#bd183d' : '#185cb8'} accent={localIsBlue ? '#ff5b70' : '#64b4ff'} name={localIsBlue ? 'RED CORNER' : 'NIGHTFALL'} />
     <CameraFollow player={player.current} opponent={opponent.current} />
   </group>;
 }
