@@ -76,7 +76,7 @@ export function GameShell() {
       state.setHealth('player', state.playerHp - packet.damage);
       state.registerRemoteHit(packet.kind);
       state.showCallout(packet.kind.includes('Kick') ? 'BODY SHOT!' : 'COUNTERED!');
-      playImpact(packet.kind.includes('Kick') ? 'kick' : packet.kind);
+      playImpact(packet.kind === 'highKick' || packet.kind === 'lowKick' ? 'kick' : packet.kind);
       if (state.playerHp - packet.damage <= 0) {
         state.setPaused(true);
         state.showCallout('KNOCKOUT');
