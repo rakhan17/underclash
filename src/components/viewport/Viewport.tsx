@@ -37,8 +37,8 @@ export function Viewport({ onCanvasReady }: { onCanvasReady: (canvas: HTMLCanvas
   const aspect = useStudioStore((state) => state.aspect);
   const cameraFov = useStudioStore((state) => state.cameraFov);
   const lighting = useStudioStore((state) => state.lighting);
-  const preview = useSudioStore((state) => state.preview);
-  const exportTransparent = useSudioStore((state) => state.exportTransparent);
+  const preview = useStudioStore((state) => state.preview);
+  const exportTransparent = useStudioStore((state) => state.exportTransparent);
   const light = LIGHTING[lighting] ?? LIGHTING.dramatic;
 
   useEffect(() => { setActiveObject(jointObjects.get(selectedJoint)); }, [selectedJoint]);
