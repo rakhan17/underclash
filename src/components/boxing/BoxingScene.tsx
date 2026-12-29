@@ -330,11 +330,11 @@ function BoxingWorld({ mode }: { mode: 'bot' | 'online' }) {
 
     // A committed attack has a narrow impact window. This keeps punches readable and prevents spam hits.
     if (p.action) {
-      simulateHit(p, o, elapsed, false);
+      simulateHit(p, o, elapsed);
       if (elapsed - p.actionStart > ATTACKS[p.action].duration) { p.action = null; p.guard = true; }
     }
     if (mode === 'bot' && o.action) {
-      simulateHit(o, p, elapsed, false);
+      simulateHit(o, p, elapsed);
       if (elapsed - o.actionStart > ATTACKS[o.action].duration) { o.action = null; o.guard = true; }
     }
     if (mode === 'online' && o.action) {
