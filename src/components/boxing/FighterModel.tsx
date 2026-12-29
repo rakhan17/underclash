@@ -115,7 +115,7 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
       : 0;
 
     root.current.position.set(runtime.x, 0.035 + bounce, runtime.z);
-    root.current.rotation.y = runtime.yaw;
+    root.current.rotation.y = -runtime.yaw;
     root.current.rotation.z = moving * Math.sin(gaitPhase) * 0.012;
 
     if (pelvis.current) {
