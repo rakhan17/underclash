@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Swords, Play, Pause, RotateCcw, Trash2, Shield, Crosshair, Volume2, VolumeX, Zap, MousePointer2, Users, Coins, Trophy } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type WheelEvent } from 'react';
+import { Swords, Play, Pause, RotateCcw, Trash2, Shield, Volume2, VolumeX, Zap, MousePointer2, Users, Coins, Trophy } from 'lucide-react';
 import { BattleEngine } from './game/engine';
 import { UNITS, type Team, type UnitKind } from './game/units';
 import { setMuted } from './game/sounds';
@@ -17,12 +17,12 @@ export default function App() {
   const key=(ev:KeyboardEvent)=>{if(ev.code==='Space'){ev.preventDefault();e.pause();refresh();}};window.addEventListener('keydown',key);
   return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);window.removeEventListener('keydown',key);};
  },[refresh]);
- const point=(ev:React.MouseEvent<HTMLCanvasElement>)=>{const c=canvasRef.current!;const r=c.getBoundingClientRect();const e=engineRef.current;const x=(ev.clientX-r.left-r.width/2-e.cameraX)/e.zoom+r.width/2,y=(ev.clientY-r.top-r.height/2-e.cameraY)/e.zoom+r.height/2;if(tool==='erase'||ev.button===2)e.removeAt(x,y);else e.place(team,kind,x,y);refresh();};
+ const point=(ev:MouseEvent<HTMLCanvasElement>)=>{const c=canvasRef.current!;const r=c.getBoundingClientRect();const e=engineRef.current;const x=(ev.clientX-r.left-r.width/2-e.cameraX)/e.zoom+r.width/2,y=(ev.clientY-r.top-r.height/2-e.cameraY)/e.zoom+r.height/2;if(tool==='erase'||ev.button===2)e.removeAt(x,y);else e.place(team,kind,x,y);refresh();};
  const fight=()=>{engineRef.current.start();refresh();};
  const reset=(clear=false)=>{engineRef.current.reset(clear);setHint(clear?'Arena cleared. Build a new army.':'Forces restored to their starting positions.');refresh();};
- const toggleSlow=()=>{const next=!slow;setSlow(next);engineRef.current.speed=next?.3:1;};
+ const toggleSlow=()=>{const next=!slow;setSlow(next);engineRef.current.speed=next ? 0.3 : 1;};
  const toggleMute=()=>{const next=!muted;setMutedState(next);setMuted(next);};
- const onWheel=(ev:React.WheelEvent<HTMLCanvasElement>)=>{engineRef.current.zoom=Math.max(.65,Math.min(1.55,engineRef.current.zoom-ev.deltaY*.0007));setZoom(engineRef.current.zoom);};
+ const onWheel=(ev:WheelEvent<HTMLCanvasElement>)=>{engineRef.current.zoom=Math.max(.65,Math.min(1.55,engineRef.current.zoom-ev.deltaY*.0007));setZoom(engineRef.current.zoom);};
  const active=UNITS.find(u=>u.id===kind)!;
  return <main className="app-shell">
   <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Swords size={20}/></span><span>UNDER<span>CLASH</span></span></a><div className="top-meta"><span className="live-dot"/><span>PHYSICS BATTLE SIMULATOR</span><span className="version">EARLY ACCESS</span></div><button className="icon-btn" onClick={toggleMute} title={muted?'Unmute':'Mute'}>{muted?<VolumeX size={18}/>:<Volume2 size={18}/>}</button></header>
