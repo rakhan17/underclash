@@ -163,16 +163,16 @@ function RingEnvironment() {
       <boxGeometry args={[9.5, 0.3, 9.5]} /><meshStandardMaterial color="#171e29" roughness={0.72} />
     </mesh>
     <mesh position={[0, 0.125, 0]} receiveShadow>
-      <boxGeometry args={[9.1, 0.04, 9.1]} /><meshStandardMaterial color="#aeb4b8" roughness={0.87} />
+      <boxGeometry args={[9.1, 0.04, 9.1]} /><meshStandardMaterial color="#202832" roughness={0.92} />
     </mesh>
-    <mesh position={[0, 0.149, 0]} receiveShadow>
-      <planeGeometry args={[8.88, 8.88]} /><meshStandardMaterial color="#b2b8bb" roughness={0.8} />
+    <mesh position={[0, 0.149, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[8.88, 8.88]} /><meshStandardMaterial color="#252e38" roughness={0.94} />
     </mesh>
     <mesh position={[0, 0.153, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[1.14, 1.19, 64]} /><meshBasicMaterial color="#9c2438" />
+      <ringGeometry args={[1.14, 1.19, 64]} /><meshBasicMaterial color="#6f2638" />
     </mesh>
     <mesh position={[0, 0.154, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <circleGeometry args={[0.14, 40]} /><meshBasicMaterial color="#9c2438" />
+      <circleGeometry args={[0.14, 40]} /><meshBasicMaterial color="#6f2638" />
     </mesh>
     <mesh position={[0, 0.15, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[8.7, 0.018]} /><meshBasicMaterial color="#65727e" transparent opacity={0.32} />
@@ -196,15 +196,25 @@ function CameraFollow({ player, opponent }: { player: FighterRuntime; opponent: 
   const target = useRef(new THREE.Vector3());
   const desired = useRef(new THREE.Vector3());
   useFrame((_, delta) => {
-    const midX = (player.x + opponent.x) * 0.5;
-    const midZ = (player.z + opponent.z) * 0.5;
-    target.current.set(midX * 0.58, 1.08, midZ - 0.1);
+    const dx = opponent.x - player.x;
+    const dz = opponent.z - player.z;
+    const separation = Math.hypot(dx, dz);
     const forwardX = Math.sin(player.yaw);
     const forwardZ = -Math.cos(player.yaw);
     const rightX = Math.cos(player.yaw);
     const rightZ = Math.sin(player.yaw);
-    desired.current.set(player.x - forwardX * 5.0 + rightX * 2.2, 2.75, player.z - forwardZ * 5.0 + rightZ * 2.2);
-    camera.position.lerp(desired.current, 1 - Math.exp(-delta * 2.6));
+    const followDistance = THREE.MathUtils.clamp(4.15 + separation * 0.2, 4.2, 5.35);
+    target.current.set(
+      THREE.MathUtils.lerp(player.x, opponent.x, 0.48),
+      1.12,
+      THREE.MathUtils.lerp(player.z, opponent.z, 0.48),
+    );
+    desired.current.set(
+      player.x - forwardX * followDistance + rightX * 1.12,
+      2.3 + Math.min(0.28, separation * 0.035),
+      player.z - forwardZ * followDistance + rightZ * 1.12,
+    );
+    camera.position.lerp(desired.current, 1 - Math.exp(-delta * 4.2));
     camera.lookAt(target.current);
   });
   return null;
@@ -288,7 +298,7 @@ function BoxingWorld({ mode }: { mode: 'bot' | 'online' }) {
     p.z = clamp(p.z, -3.15, 3.25);
     p.moveStrength = Math.min(1, inputLength);
     p.guard = inputLength < 0.1 && !p.action;
-    p.yaw = angleLerp(p.yaw, facingAngle(p, o), 1 - Math.exp(-delta * 8));
+    p.yaw = angleLerp(p.yaw, facingAngle(p, o), 1 - Math.exp(-delta * 16));
 
     if (state.attackSeq !== lastAttackSeq.current) {
       lastAttackSeq.current = state.attackSeq;
@@ -324,7 +334,7 @@ function BoxingWorld({ mode }: { mode: 'bot' | 'online' }) {
       o.z = clamp(o.z + o.vz * delta, -3.15, 3.15);
       o.moveStrength = Math.abs(botMove) + 0.18;
       o.guard = !o.action && Math.abs(botMove) < 0.3;
-      o.yaw = angleLerp(o.yaw, facingAngle(o, p), 1 - Math.exp(-delta * 5.7));
+      o.yaw = angleLerp(o.yaw, facingAngle(o, p), 1 - Math.exp(-delta * 10));
       o.stamina = Math.min(100, o.stamina + delta * 8.5);
     }
 
@@ -383,7 +393,7 @@ export function BoxingScene({ mode }: { mode: 'bot' | 'online' }) {
   return <Canvas
     shadows
     dpr={[1, 1.55]}
-    camera={{ position: [3.4, 3.1, 8.1], fov: 43, near: 0.1, far: 90 }}
+    camera={{ position: [2.1, 2.45, 6.2], fov: 48, near: 0.1, far: 90 }}
     gl={{ antialias: true, powerPreference: 'high-performance', alpha: false }}
     onCreated={({ gl, scene }) => {
       gl.setClearColor('#080d15', 1);
