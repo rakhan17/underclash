@@ -96,9 +96,9 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
   useFrame(({ clock }) => {
     if (!root.current) return;
     const now = clock.elapsedTime;
-    const actionDuration = runtime.action === 'jab' ? 0.42
-      : runtime.action === 'cross' ? 0.56
-      : runtime.action === 'highKick' ? 0.92 : 0.84;
+    const actionDuration = runtime.action === 'jab' ? 0.38
+      : runtime.action === 'cross' ? 0.5
+      : runtime.action === 'highKick' ? 0.86 : 0.78;
     const progress = runtime.action ? clamp01((now - runtime.actionStart) / actionDuration) : 0;
     const jab = runtime.action === 'jab' ? track(progress, [[0, 0], [0.16, -0.18], [0.4, 1], [0.59, 0.9], [0.84, 0.12], [1, 0]]) : 0;
     const cross = runtime.action === 'cross' ? track(progress, [[0, 0], [0.18, -0.2], [0.43, 1], [0.62, 0.92], [0.86, 0.08], [1, 0]]) : 0;
@@ -261,7 +261,7 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
       </group>
 
       {/* Separate shoulder, upper-arm and forearm joints. */}
-      <group position={[-0.305, 0.48, 0]}>
+      <group position={[-0.305, 0.52, 0]}>
         <mesh castShadow scale={[0.125, 0.13, 0.125]}>
           <sphereGeometry args={[1, 24, 18]} /><primitive object={skinLight} attach="material" />
         </mesh>
@@ -269,20 +269,20 @@ export function FighterModel({ runtime, color, accent, name }: Props) {
           <mesh castShadow position={[0, -0.135, 0]}>
             <capsuleGeometry args={[0.073, 0.16, 7, 18]} /><primitive object={skin} attach="material" />
           </mesh>
-          <group ref={leftElbow} position={[0, -0.265, 0]}>
-            <mesh castShadow position={[0, -0.12, 0]} scale={[0.92, 1, 0.9]}>
+          <group ref={leftElbow} position={[0, -0.2, 0]}>
+            <mesh castShadow position={[0, 0.055, -0.06]} scale={[0.92, 1, 0.9]}>
               <capsuleGeometry args={[0.066, 0.15, 7, 18]} /><primitive object={skin} attach="material" />
             </mesh>
-            <mesh position={[0, -0.235, 0]}>
+            <mesh position={[0, 0.14, -0.09]}>
               <cylinderGeometry args={[0.068, 0.068, 0.045, 20]} />
               <meshStandardMaterial color="#e9e7e2" roughness={0.5} />
             </mesh>
-            <group position={[0, -0.32, -0.015]}><Glove color={color} /></group>
+            <group position={[0, 0.19, -0.12]}><Glove color={color} /></group>
           </group>
         </group>
       </group>
 
-      <group position={[0.305, 0.48, 0]}>
+      <group position={[0.305, 0.52, 0]}>
         <mesh castShadow scale={[0.125, 0.13, 0.125]}>
           <sphereGeometry args={[1, 24, 18]} /><primitive object={skinLight} attach="material" />
         </mesh>
